@@ -1,25 +1,63 @@
 # SaltyNX
 
-## Monitor-preference fork
+## Current release
 
-This branch is based on the latest [masagrator/SaltyNX upstream commit](https://github.com/masagrator/SaltyNX/commit/cf2adb7b8facdc34e3cbf9ec6ff7686f67575048)
-(`cf2adb7b8facdc34e3cbf9ec6ff7686f67575048`, 2026-10-23): release **2.1.3** plus
-the subsequent NVN stack-usage fix. Upstream history and attribution are retained.
-Version **2.1.3-monitor.1** restores the refresh rate saved by the matching
-[FPSLocker fork](https://git.syntaxbyexample.com/intpa/FPSLocker) for the connected
-monitor and resolution. Game FPS targets remain independent; automatic Display Sync
-takes precedence. sys-dock's link-training behavior is unchanged.
+**SaltyNX 2.1.3-monitor.1** (2026-10-27) for players saving refresh rates on a docked display. [Download](https://git.syntaxbyexample.com/intpa/SaltyNX/releases/tag/2.1.3-monitor.1).
 
-**Hardware tested (2026-10-27):** the operator tested the installed
-**SaltyNX 2.1.3-monitor.1 / FPSLocker 3.5.0-monitor.1** pair and reported that it
-works great on the Erista Switch 1 / Smash 13.0.5 setup using a 120-Hz display and
-60-FPS game target. Each EDID-identified monitor keeps its own saved preferences.
+This fork of [SaltyNX 2.1.3](https://github.com/masagrator/SaltyNX) restores saved rates when a monitor reconnects.
 
-See [display preferences](docs/DISPLAY-PREFERENCES.md) for configuration, installation,
-build instructions, the dated test result and further coverage scenarios.
+### What you need
 
-The upstream documentation below is retained for reference. For this fork's update,
-preserve your existing `SaltySD` settings, exclusions and plugins; do not delete them.
+| Thing | Upstream | Our fork | What the fork changes |
+| --- | --- | --- | --- |
+| Switch firmware | [10.0.0 or newer](https://en-americas-support.nintendo.com/app/answers/detail/a_id/22525) | — | — |
+| Atmosphère | [latest](https://github.com/Atmosphere-NX/Atmosphere/releases/latest) | [RO cleanup](https://git.syntaxbyexample.com/intpa/atmosphere-ro-cleanup-p1) | Cleans up a failed module load. |
+| Base SaltyNX installation | [2.1.3](https://github.com/masagrator/SaltyNX/releases/tag/2.1.3) | — | Supplies the base files and startup flag for a fresh installation. |
+| FPSLocker | [3.5.0-monitor.1](https://git.syntaxbyexample.com/intpa/FPSLocker/releases/tag/3.5.0-monitor.1) | — | — |
+| Overlay menu | [Ultrahand for Tesla](https://github.com/ppkantorski/Ultrahand-Overlay/releases/latest) | — | — |
+
+### Install
+
+1. Exit the game and overlay. Back up existing copies of the files listed below.
+2. Open `SaltyNX-2.1.3-monitor.1-sd.zip` and merge its runtime files into the SD root. Keep `README.txt`, `manifest.json` and `SHA256SUMS.txt` on your computer.
+3. Check the destinations:
+   - `sd:/atmosphere/contents/0000000000534C56/exefs.nsp`
+   - `sd:/atmosphere/contents/0000000000534C56/toolbox.json`
+   - `sd:/SaltySD/saltynx_core.elf`
+   - `sd:/SaltySD/saltynx_core32.elf`
+   - `sd:/SaltySD/saltynx_bootstrap.elf`
+   - `sd:/SaltySD/saltynx_bootstrap32.elf`
+4. Install the matching [FPSLocker 3.5.0-monitor.1](https://git.syntaxbyexample.com/intpa/FPSLocker/releases/tag/3.5.0-monitor.1) and reboot.
+5. In FPSLocker, turn off Docked Display Sync and choose your preferred refresh rate once.
+
+**Update** — Replace only the listed files. Keep settings, exclusions, flags, clock profiles and other plugins.
+
+**Uninstall** — Restore the backed-up files, or remove the listed files if newly installed. Reboot.
+
+### What changed
+
+| Change | Guide |
+| --- | --- |
+| Restores saved rates after the monitor connection stabilizes. | [Display preferences](https://git.syntaxbyexample.com/intpa/SaltyNX/src/tag/2.1.3-monitor.1/docs/DISPLAY-PREFERENCES.md) |
+| Checks the new connection and stops retrying rejected modes. | [Display preferences](https://git.syntaxbyexample.com/intpa/SaltyNX/src/tag/2.1.3-monitor.1/docs/DISPLAY-PREFERENCES.md) |
+| Keeps the game FPS target independent of the saved refresh rate. | [Display preferences](https://git.syntaxbyexample.com/intpa/SaltyNX/src/tag/2.1.3-monitor.1/docs/DISPLAY-PREFERENCES.md) |
+
+### Tested on
+
+| Feature | Hardware | Eden |
+| --- | --- | --- |
+| Matched pair, Erista Switch, 120 Hz display and 60 FPS game | Yes | No |
+| Restores saved rates after the monitor connection stabilizes. | No | No |
+| Checks the new connection and stops retrying rejected modes. | No | No |
+| Keeps the game FPS target independent of the saved refresh rate. | Yes | No |
+
+“No” means the release records no separate test for that feature.
+
+### Known limits
+
+Individual monitor, resolution and reconnect cases have no separate console result. Enable Display Sync only if you want automatic refresh selection to take priority. [Display preferences](https://git.syntaxbyexample.com/intpa/SaltyNX/src/tag/2.1.3-monitor.1/docs/DISPLAY-PREFERENCES.md).
+
+## About SaltyNX
 
 Sysmodule for injecting custom codes into retail Nintendo Switch games, by default it injects "Core" which includes many useful features known as NX-FPS (tracking game performance statistics, unlocking FPS) and ReverseNX-RT (switching between docked and handheld graphics profiles). Sysmodule also manages custom refresh rates in both handheld and docked modes.
 
@@ -57,19 +95,6 @@ Patches pattern:
 - put this file either to `SaltySD/patches` to make it work for every game, or to `SaltySD/patches/*titleid*` to make it work for specific game.
 
 Examples of such patches can be find [HERE](https://github.com/masagrator/SaltyNX-Patches).
-
-# How to install release:
-
-Download newest version from [RELEASES](https://github.com/masagrator/SaltyNX/releases), look for .zip file with name starting "SaltyNX", unpack it.
-
-Put `atmosphere` and `SaltySD` folders unpacked from zip archive to root of your sdcard.
-
-Remember to restart Switch. 
-
-> [!IMPORTANT]
-> In case of any issues after updating already existing SaltyNX setup, remove whole SaltySD folder and put fresh one from release.
-
----
 
 # Exceptions
 
